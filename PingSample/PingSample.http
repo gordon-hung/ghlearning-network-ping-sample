@@ -1,6 +1,11 @@
 @PingSample_HostAddress = http://localhost:5078
 
-GET {{PingSample_HostAddress}}/weatherforecast/
+GET {{PingSample_HostAddress}}/api/info
+Accept: application/json
+
+###
+
+GET {{PingSample_HostAddress}}/ping/google.com?count=4
 Accept: application/json
 
 ###

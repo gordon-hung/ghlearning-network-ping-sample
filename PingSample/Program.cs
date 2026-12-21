@@ -6,6 +6,8 @@ using DnsClient;
 
 using Microsoft.AspNetCore.Mvc;
 
+using PingSample.Services;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
@@ -31,7 +33,8 @@ builder.Services.AddSwaggerGen(c =>
 
 builder.Services
 	.AddTransient<ILookupClient, LookupClient>()
-	.AddTransient<Ping>();
+	.AddTransient<Ping>()
+	.AddTransient<IPingSender, PingSender>();
 
 builder.Services.AddHealthChecks();
 

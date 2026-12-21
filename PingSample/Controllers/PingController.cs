@@ -1,7 +1,8 @@
 ﻿using System.Net;
-using System.Net.NetworkInformation;
 using DnsClient;
 using Microsoft.AspNetCore.Mvc;
+
+using PingSample.Services;
 
 namespace PingSample.Controllers;
 
@@ -13,7 +14,7 @@ public class PingController : ControllerBase
 	/// Gets the ping asynchronous.
 	/// </summary>
 	/// <param name="lookupClient">The lookup client.</param>
-	/// <param name="ping">The ping.</param>
+	/// <param name="pingSender">The ping sender.</param>
 	/// <param name="domain">The domain.</param>
 	/// <param name="queryType">Type of the query.</param>
 	/// <param name="count">The count.</param>
@@ -22,7 +23,7 @@ public class PingController : ControllerBase
 	[HttpGet("{domain}")]
 	public async IAsyncEnumerable<string> GetPingAsync(
 		[FromServices] ILookupClient lookupClient,
-		[FromServices] Ping ping,
+		[FromServices] IPingSender pingSender,
 		string domain = "google.com",
 		[FromQuery] string queryType = "A",
 		[FromQuery] int count = 4)
@@ -42,19 +43,17 @@ public class PingController : ControllerBase
 
 		do
 		{
-			var reply = await ping.SendPingAsync(
+			var reply = await pingSender.SendAsync(
 				address: ipAddress,
 				timeout: TimeSpan.FromSeconds(5),
-				buffer: null,
-				options: null,
 				cancellationToken: HttpContext.RequestAborted)
 				.ConfigureAwait(false);
 
 			yield return reply != null
 			? $"Reply from {reply.Address}: " +
-			$"Bytes={reply.Buffer.Length} " +
+			$"Bytes={reply.BufferLength} " +
 			$"Time={reply.RoundtripTime}ms " +
-			$"TTL={reply.Options?.Ttl}"
+			$"TTL={reply.Ttl}"
 			: "Ping failed.";
 
 			ttl++;
