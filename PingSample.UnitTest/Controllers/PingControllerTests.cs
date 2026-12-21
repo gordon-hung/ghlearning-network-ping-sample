@@ -1,4 +1,4 @@
-using System.Net;
+﻿using System.Net;
 using System.Net.NetworkInformation;
 
 using DnsClient;
@@ -81,15 +81,30 @@ public class PingControllerTests
 	}
 
 	[Fact]
-	public async Task GetPingAsync_WhenDomainHasNoARecord_ThrowsArgumentException()
+	public async Task GetPingAsync_WhenDomainHasNoARecord_ReturnsCouldNotFindHost()
 	{
 		var lookupClient = CreateLookupClient();
 		var pingSender = Substitute.For<IPingSender>();
 
-		var exception = await Assert.ThrowsAsync<ArgumentException>(
-			() => ToListAsync(CreateController().GetPingAsync(lookupClient, pingSender, "missing.example", "A", count: 1)));
+		var result = await ToListAsync(CreateController().GetPingAsync(lookupClient, pingSender, "missing.example", "A", count: 1));
 
-		Assert.Equal("missing.example is not a valid IP address.", exception.Message);
+		Assert.Equal(["Ping request could not find host missing.example."], result);
 		await pingSender.DidNotReceiveWithAnyArgs().SendAsync(default!, default, default);
+	}
+
+	[Fact]
+	public async Task GetPingAsync_WithIpAddress_PingsItWithoutDnsLookup()
+	{
+		var lookupClient = CreateLookupClient();
+		var pingSender = Substitute.For<IPingSender>();
+		pingSender
+			.SendAsync(Arg.Any<IPAddress>(), Arg.Any<TimeSpan>(), Arg.Any<CancellationToken>())
+			.Returns(new PingResult(IPAddress.Loopback, 32, 0, 128, IPStatus.Success));
+
+		var result = await ToListAsync(CreateController().GetPingAsync(lookupClient, pingSender, "127.0.0.1", "A", count: 1));
+
+		Assert.Equal(["Reply from 127.0.0.1: Bytes=32 Time=0ms TTL=128"], result);
+		await pingSender.Received(1).SendAsync(IPAddress.Loopback, TimeSpan.FromSeconds(5), Arg.Any<CancellationToken>());
+		await lookupClient.DidNotReceiveWithAnyArgs().QueryAsync(default!, default, default, default);
 	}
 }

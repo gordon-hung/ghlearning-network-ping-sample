@@ -1,4 +1,4 @@
-# ghlearning-network-ping-sample
+﻿# ghlearning-network-ping-sample
 
 [![.NET](https://github.com/gordon-hung/ghlearning-network-ping-sample/actions/workflows/dotnet.yml/badge.svg)](https://github.com/gordon-hung/ghlearning-network-ping-sample/actions/workflows/dotnet.yml) [![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/gordon-hung/ghlearning-network-ping-sample) [![codecov](https://codecov.io/gh/gordon-hung/ghlearning-network-ping-sample/graph/badge.svg)](https://codecov.io/gh/gordon-hung/ghlearning-network-ping-sample)
 
@@ -31,7 +31,7 @@ ping google.com
 
 | Method | Route | Description |
 |---|---|---|
-| GET | `/ping/{domain}?queryType=A&count=4` | Streams `Reply from {address}: Bytes=.. Time=..ms TTL=..` for every request, or `Ping failed.`. Requests are one second apart. |
+| GET | `/ping/{domain}?queryType=A&count=4` | Streams `Reply from {address}: Bytes=.. Time=..ms TTL=..` for every request, or `Ping failed.`. Requests are one second apart. `{domain}` may be a host name or an IP address; an unresolvable host returns `Ping request could not find host {domain}.`. |
 | GET | `/api/info` | Machine name, host name, host IP, environment, OS version and processor count. |
 | GET | `/healthz` | Health check. |
 

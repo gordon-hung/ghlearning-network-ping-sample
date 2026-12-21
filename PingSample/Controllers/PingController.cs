@@ -19,7 +19,6 @@ public class PingController : ControllerBase
 	/// <param name="queryType">Type of the query.</param>
 	/// <param name="count">The count.</param>
 	/// <returns></returns>
-	/// <exception cref="System.ArgumentException"></exception>
 	[HttpGet("{domain}")]
 	public async IAsyncEnumerable<string> GetPingAsync(
 		[FromServices] ILookupClient lookupClient,
@@ -32,14 +31,23 @@ public class PingController : ControllerBase
 
 		// Ping the host continuously
 
-		var result = await lookupClient.QueryAsync(
-			query: domain,
-			queryType: (QueryType)Enum.Parse(typeof(QueryType), queryType),
-			cancellationToken: HttpContext.RequestAborted)
-			.ConfigureAwait(false);
+		// An IP address literal is pinged directly; anything else is resolved through DNS first.
+		if (!IPAddress.TryParse(domain, out var ipAddress))
+		{
+			var result = await lookupClient.QueryAsync(
+				query: domain,
+				queryType: (QueryType)Enum.Parse(typeof(QueryType), queryType),
+				cancellationToken: HttpContext.RequestAborted)
+				.ConfigureAwait(false);
 
-		if (!IPAddress.TryParse(result.Answers.ARecords()?.FirstOrDefault()?.Address.ToString(), out var ipAddress))
-			throw new ArgumentException(string.Format("{0} is not a valid IP address.", domain));
+			ipAddress = result.Answers.ARecords().FirstOrDefault()?.Address;
+		}
+
+		if (ipAddress is null)
+		{
+			yield return string.Format("Ping request could not find host {0}.", domain);
+			yield break;
+		}
 
 		do
 		{
